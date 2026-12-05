@@ -52,7 +52,7 @@ if (cluster.isPrimary && numWorkers > 1) {
   const db = getDb();
   await seedAdmin();
   await markInterrupted();
-  const app = createApp();
+  const app = await createApp();
 
   // BUS_DRIVER=direct: this process buffers and writes events itself.
   // BUS_DRIVER=kafka: the web process only produces; worker.js consumes (unless CONSUME_IN_WEB=1).

@@ -1,0 +1,28 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head">
+  <h1>Settings</h1>
+</div>
+<div class="card">
+  <h2>Brand &amp; appearance</h2>
+  <p class="muted">Customize the tracker's public-facing brand. Changes apply immediately across the app and login screen.</p>
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="flash flash-<%= flash.type %>" role="alert" aria-live="polite"><%= flash.message %></div>
+  <% } %>
+  <form method="post" action="/settings" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Brand name
+      <input type="text" name="brandName" value="<%= settings.brandName %>" maxlength="80" placeholder="Adtrakr">
+      <span class="hint">Shown in the top nav, login page, and page titles.</span>
+    </label>
+    <label>Logo URL
+      <input type="url" name="brandLogoUrl" value="<%= settings.brandLogoUrl %>" placeholder="https://your-domain.com/logo.svg">
+      <span class="hint">Absolute URL to your logo image. Leave blank to use the text brand name.</span>
+    </label>
+    <label>Primary color
+      <input type="color" name="brandPrimaryColor" value="<%= settings.brandPrimaryColor %>">
+      <span class="hint">Accent color used for buttons, links, and highlights.</span>
+    </label>
+    <button class="btn btn-primary" type="submit">Save settings</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

@@ -1,5 +1,11 @@
 <header class="topbar" role="banner">
-  <a class="brand" href="/reports" aria-label="<%= appName %> dashboard"><%= appName %></a>
+  <a class="brand" href="/reports" aria-label="<%= appName %> dashboard">
+    <% if (brandLogo) { %>
+      <img src="<%= brandLogo %>" alt="<%= appName %>" class="brand-logo">
+    <% } else { %>
+      <%= appName %>
+    <% } %>
+  </a>
   <nav class="tabs" aria-label="Main navigation">
     <% for (const [href, label, role] of nav) { if (role && user.role !== role) continue; %>
       <a href="<%= href %>" class="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'active' : '' %>" aria-current="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'page' : 'false' %>"><%= label %></a>
