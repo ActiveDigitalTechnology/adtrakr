@@ -11,7 +11,7 @@ try {
 
 const { logger } = await import('./src/lib/logger.js');
 
-const numWorkers = Number(process.env.CLUSTER_WORKERS) || cpus().length;
+const numWorkers = Number(process.env.CLUSTER_WORKERS) || 1;
 
 if (cluster.isPrimary && numWorkers > 1) {
   // Master process: fork workers, replace dead ones.
