@@ -29,7 +29,7 @@ export function securityHeaders(req, res, next) {
     "form-action 'self'",
   );
   // HSTS only when the session cookie is marked secure (HTTPS in use).
-  if (req.secure || config.cookieSecure) {
+  if (config.isProd || req.secure || config.cookieSecure) {
     res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   next();
