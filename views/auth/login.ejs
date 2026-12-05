@@ -26,7 +26,7 @@
     var ctx = canvas.getContext('2d');
     var width, height, particles = [];
     var mouse = { x: -1000, y: -1000 };
-    var PARTICLE_COUNT = 42;
+    var PARTICLE_COUNT = 30;
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -46,14 +46,13 @@
     Particle.prototype.reset = function () {
       this.x = Math.random() * width;
       this.y = Math.random() * height;
-      this.vx = (Math.random() - 0.5) * 0.5;
-      this.vy = (Math.random() - 0.5) * 0.5;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
       this.radius = Math.random() * 2 + 1;
-      this.alpha = Math.random() * 0.4 + 0.1;
-      this.hue = 200 + Math.random() * 80; // cyan to violet
+      this.alpha = Math.random() * 0.3 + 0.1;
+      this.hue = 180 + Math.random() * 80; // cyan to blue
     };
     Particle.prototype.update = function () {
-      // Drift
       this.x += this.vx;
       this.y += this.vy;
 
@@ -61,13 +60,12 @@
       var dx = mouse.x - this.x;
       var dy = mouse.y - this.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 180) {
-        var force = (180 - dist) / 180;
+      if (dist < 200) {
+        var force = (200 - dist) / 200;
         this.x -= (dx / dist) * force * 1.5;
         this.y -= (dy / dist) * force * 1.5;
       }
 
-      // Wrap around edges
       if (this.x < 0) this.x = width;
       if (this.x > width) this.x = 0;
       if (this.y < 0) this.y = height;
@@ -76,46 +74,49 @@
     Particle.prototype.draw = function () {
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 65%, ' + this.alpha + ')';
-      ctx.fill();
-
-      // Glow
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius * 3, 0, Math.PI * 2);
-      ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 65%, 0.06)';
+      ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 60%, ' + this.alpha + ')';
       ctx.fill();
     };
 
     for (var i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
 
-    // Draw faint connection lines between close particles
     function drawConnections() {
       for (var i = 0; i < particles.length; i++) {
         for (var j = i + 1; j < particles.length; j++) {
           var p1 = particles[i], p2 = particles[j];
           var dx = p1.x - p2.x, dy = p1.y - p2.y;
           var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 130) {
+          if (dist < 150) {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.12 * (1 - dist / 130)) + ')';
-            ctx.lineWidth = 0.8;
+            ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.15 * (1 - dist / 150)) + ')';
+            ctx.lineWidth = 1;
             ctx.stroke();
           }
         }
       }
     }
 
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      // Subtle radial gradient backdrop
-      var grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height));
-      grad.addColorStop(0, 'rgba(30, 41, 59, 0.5)');
-      grad.addColorStop(1, 'rgba(11, 15, 25, 0.9)');
+    function drawMouseGlow() {
+      if (mouse.x < 0 || mouse.y < 0) return;
+      var grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 350);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.06)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
+    }
+
+    function animate() {
+      // Blue-tinted backdrop matching the app theme
+      var grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height));
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+      grad.addColorStop(1, 'rgba(11, 15, 25, 0.98)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      drawMouseGlow();
 
       particles.forEach(function (p) { p.update(); p.draw(); });
       drawConnections();
