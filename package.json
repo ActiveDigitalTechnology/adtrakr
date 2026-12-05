@@ -1,5 +1,5 @@
 {
-  "name": "adlex",
+  "name": "adtrakr",
   "version": "0.1.0",
   "private": true,
   "description": "Simple Binom-style affiliate tracker (Express + EJS, Firestore-style JSON store)",

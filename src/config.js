@@ -30,9 +30,9 @@ export const config = {
   consumeInWeb: bool(env.CONSUME_IN_WEB, (env.BUS_DRIVER || 'direct') !== 'kafka'),
   kafka: {
     brokers: (env.KAFKA_BROKERS || 'localhost:9092').split(',').map((s) => s.trim()).filter(Boolean),
-    clientId: env.KAFKA_CLIENT_ID || 'adlex',
-    topic: env.KAFKA_TOPIC || 'adlex.events',
-    groupId: env.KAFKA_GROUP || 'adlex-ingest',
+    clientId: env.KAFKA_CLIENT_ID || 'adtrakr',
+    topic: env.KAFKA_TOPIC || 'adtrakr.events',
+    groupId: env.KAFKA_GROUP || 'adtrakr-ingest',
     ssl: bool(env.KAFKA_SSL, false),
     saslMechanism: env.KAFKA_SASL_MECHANISM || '', // plain | scram-sha-256 | scram-sha-512
     saslUsername: env.KAFKA_SASL_USERNAME || '',

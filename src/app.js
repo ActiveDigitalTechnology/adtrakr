@@ -8,6 +8,7 @@ import { flashMiddleware } from './lib/http.js';
 import { csrfProtect } from './lib/csrf.js';
 import { attachUser, requireAuth, requireAdmin, requireWriteRole } from './middleware/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
+import { securityHeaders } from './middleware/security.js';
 import { DbSessionStore } from './services/sessionStore.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
@@ -49,7 +50,10 @@ export function createApp() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   app.set('query parser', 'simple');
-  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'AdLex' });
+  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'Adtrakr' });
+
+  // Baseline security headers on every response (incl. public tracking + error pages).
+  app.use(securityHeaders);
 
   app.use(express.static(path.join(root, 'public'), { maxAge: config.isProd ? '1h' : 0 }));
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));
@@ -60,7 +64,7 @@ export function createApp() {
   const sessionStore = new DbSessionStore({ ttlMs: SESSION_TTL_MS });
   app.use(
     session({
-      name: 'adlex.sid',
+      name: 'adtrakr.sid',
       secret: config.sessionSecret,
       store: sessionStore,
       resave: false,

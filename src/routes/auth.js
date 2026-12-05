@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as users from '../services/users.js';
 import { flash } from '../lib/http.js';
+import { loginRateLimit } from '../middleware/security.js';
 
 export const authRouter = Router();
 
@@ -9,7 +10,7 @@ authRouter.get('/login', (req, res) => {
   res.render('auth/login', { title: 'Log in', error: null, email: '' });
 });
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginRateLimit, async (req, res) => {
   const { email, password } = req.body;
   const user = await users.verifyLogin(email, password);
   if (!user) {
@@ -23,7 +24,7 @@ authRouter.post('/login', async (req, res) => {
 
 authRouter.post('/logout', (req, res) => {
   req.session.destroy(() => {
-    res.clearCookie('adlex.sid');
+    res.clearCookie('adtrakr.sid');
     res.redirect('/login');
   });
 });
