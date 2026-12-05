@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { RateLimiter } from '../lib/ratelimit.js';
+import crypto from 'node:crypto';
 
 /**
  * Login attempts per IP per minute. Blunts brute-force / credential-stuffing
@@ -17,10 +18,21 @@ export function securityHeaders(req, res, next) {
     'Permissions-Policy',
     'geolocation=(), microphone=(), camera=()',
   );
+
+  // Per-request CSP nonce. Inline <script> blocks carry nonce="<value>" so only
+  // server-rendered scripts execute; 'unsafe-inline' is dropped from script-src.
+  const nonce = crypto.randomBytes(16).toString('base64url');
+  res.locals.cspNonce = nonce;
+
+  // style-src keeps 'unsafe-inline': EJS templates use inline style= attributes
+  // (often with dynamic values) across ~30 templates. Hashing them is impractical
+  // because the values are rendered per-request; moving them all to classes is a
+  // larger refactor. script-src uses a nonce instead — only one inline <script>
+  // block exists (views/qa/index.ejs) and it now carries the nonce.
   res.set(
     'Content-Security-Policy',
     "default-src 'self'; " +
-    "script-src 'self' 'unsafe-inline'; " +
+    `script-src 'self' 'nonce-${nonce}'; ` +
     "style-src 'self' 'unsafe-inline'; " +
     "img-src 'self' data:; " +
     "connect-src 'self'; " +
