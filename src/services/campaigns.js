@@ -10,13 +10,17 @@ const col = () => getDb().collection('campaigns');
 export const STATUSES = ['active', 'paused', 'archived'];
 
 const bundles = new TtlCache(10000);
+const listCache = new TtlCache(30000);
 export function invalidateBundles() {
   bundles.clear();
+  listCache.clear();
 }
 
 export async function list() {
+  const hit = listCache.get('all');
+  if (hit !== undefined) return hit;
   const rows = toList(await col().get());
-  return rows.sort((a, b) => a.name.localeCompare(b.name));
+  return listCache.set('all', rows.sort((a, b) => a.name.localeCompare(b.name)));
 }
 
 export async function getById(id) {

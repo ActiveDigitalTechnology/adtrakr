@@ -2,14 +2,22 @@ import { getDb } from '../db/index.js';
 import { toList, toObj } from '../db/adapter.js';
 import { HttpError } from '../lib/http.js';
 import { invalidateBundles } from './campaigns.js';
+import { TtlCache } from '../lib/cache.js';
 
 const col = () => getDb().collection('offers');
 export const STATUSES = ['active', 'paused', 'archived'];
+const offerListCache = new TtlCache(30000);
+export function invalidateOfferList() {
+  offerListCache.clear();
+}
 
 export async function list({ includeArchived = true } = {}) {
+  const key = includeArchived ? 'all' : 'active';
+  const hit = offerListCache.get(key);
+  if (hit !== undefined) return hit;
   let rows = toList(await col().get());
   if (!includeArchived) rows = rows.filter((r) => r.status !== 'archived');
-  return rows.sort((a, b) => a.name.localeCompare(b.name));
+  return offerListCache.set(key, rows.sort((a, b) => a.name.localeCompare(b.name)));
 }
 
 export async function getById(id) {
@@ -48,6 +56,8 @@ export async function create(body) {
   validate(data);
   const now = Date.now();
   const ref = await col().add({ ...data, createdAt: now, updatedAt: now });
+  invalidateOfferList();
+  invalidateBundles();
   return getById(ref.id);
 }
 
@@ -56,6 +66,7 @@ export async function update(id, body) {
   const data = fromBody(body);
   validate(data);
   await col().doc(id).update({ ...data, updatedAt: Date.now() });
+  invalidateOfferList();
   invalidateBundles();
   return getById(id);
 }
@@ -66,5 +77,6 @@ export async function remove(id) {
     throw new HttpError(400, 'Cannot delete: a campaign uses this offer');
   }
   await col().doc(id).delete();
+  invalidateOfferList();
   invalidateBundles();
 }

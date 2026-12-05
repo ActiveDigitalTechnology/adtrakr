@@ -35,7 +35,7 @@ before(async () => {
   });
   await sites.addMany({ domains: 'https://www.Example.com/landing\nlocalhost\nnot a domain!', sourceId: 'web' });
   await getBus().startConsumer(applyEvents);
-  server = createApp().listen(0);
+  server = (await createApp()).listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });
 

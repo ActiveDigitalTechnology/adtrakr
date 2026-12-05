@@ -44,6 +44,10 @@ export const config = {
 
   // Website collector (/se/, /pc/): requests per IP per minute
   collectRatePerMin: Number(env.COLLECT_RATE_PER_MIN) || 120,
+
+  // Bot / click-fraud detection for public tracking endpoints.
+  botClickVelocityPerMin: Number(env.BOT_CLICK_VELOCITY_PER_MIN) || 30,
+  botClickScoreThreshold: Number(env.BOT_CLICK_SCORE_THRESHOLD) || 70,
 };
 
 export function assertProductionConfig() {

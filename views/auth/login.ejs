@@ -1,11 +1,129 @@
 <%- include('../partials/head', { title }) %>
-<div class="login-card">
-  <h1><%= appName %></h1>
-  <form method="post" action="/login" class="form">
+
+<canvas id="login-bg"></canvas>
+
+<div class="login-card" aria-labelledby="login-heading">
+  <% if (brandLogo) { %>
+    <div class="brand-mark" style="text-align:center;margin-bottom:16px">
+      <img src="<%= brandLogo %>" alt="<%= appName %>" class="brand-logo">
+    </div>
+  <% } %>
+  <h1 id="login-heading"><%= appName %></h1>
+  <p class="muted" style="text-align:center;margin-bottom:24px">Sign in to your tracker</p>
+  <form method="post" action="/login" class="form" aria-label="Sign in form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label>Email <input type="email" name="email" value="<%= email %>" required autofocus></label>
-    <label>Password <input type="password" name="password" required></label>
-    <button class="btn btn-primary">Log in</button>
+    <label for="login-email">Email</label>
+    <input id="login-email" type="email" name="email" value="<%= email %>" required autofocus aria-required="true">
+    <label for="login-password">Password</label>
+    <input id="login-password" type="password" name="password" required aria-required="true">
+    <button class="btn btn-primary" type="submit">Log in</button>
   </form>
 </div>
+
+<script>
+  (function () {
+    var canvas = document.getElementById('login-bg');
+    var ctx = canvas.getContext('2d');
+    var width, height, particles = [];
+    var mouse = { x: -1000, y: -1000 };
+    var PARTICLE_COUNT = 42;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', function (e) {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    function Particle() {
+      this.reset();
+    }
+    Particle.prototype.reset = function () {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.vx = (Math.random() - 0.5) * 0.5;
+      this.vy = (Math.random() - 0.5) * 0.5;
+      this.radius = Math.random() * 2 + 1;
+      this.alpha = Math.random() * 0.4 + 0.1;
+      this.hue = 200 + Math.random() * 80; // cyan to violet
+    };
+    Particle.prototype.update = function () {
+      // Drift
+      this.x += this.vx;
+      this.y += this.vy;
+
+      // Mouse repulsion
+      var dx = mouse.x - this.x;
+      var dy = mouse.y - this.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 180) {
+        var force = (180 - dist) / 180;
+        this.x -= (dx / dist) * force * 1.5;
+        this.y -= (dy / dist) * force * 1.5;
+      }
+
+      // Wrap around edges
+      if (this.x < 0) this.x = width;
+      if (this.x > width) this.x = 0;
+      if (this.y < 0) this.y = height;
+      if (this.y > height) this.y = 0;
+    };
+    Particle.prototype.draw = function () {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 65%, ' + this.alpha + ')';
+      ctx.fill();
+
+      // Glow
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius * 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 65%, 0.06)';
+      ctx.fill();
+    };
+
+    for (var i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+    // Draw faint connection lines between close particles
+    function drawConnections() {
+      for (var i = 0; i < particles.length; i++) {
+        for (var j = i + 1; j < particles.length; j++) {
+          var p1 = particles[i], p2 = particles[j];
+          var dx = p1.x - p2.x, dy = p1.y - p2.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.12 * (1 - dist / 130)) + ')';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle radial gradient backdrop
+      var grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height));
+      grad.addColorStop(0, 'rgba(30, 41, 59, 0.5)');
+      grad.addColorStop(1, 'rgba(11, 15, 25, 0.9)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(function (p) { p.update(); p.draw(); });
+      drawConnections();
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+</script>
+
 <%- include('../partials/foot') %>

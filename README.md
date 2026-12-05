@@ -169,6 +169,19 @@ npm run seed                  # optional demo data (run while the server is stop
 npm run dev                   # http://localhost:8080
 ```
 
+### Docker
+
+```bash
+docker compose up -d
+```
+
+The `docker-compose.yml` mounts `adtrakr-data` so the JSON store persists across
+container restarts. Set the secrets (`SESSION_SECRET`, `ADMIN_PASSWORD`) per
+environment — do not commit them. Set `COOKIE_SECURE=true` once HTTPS is
+terminated at your proxy/load balancer, and `TRUST_PROXY=1` behind an ALB or
+CloudFront. See the file for all env vars including bot-detection tuning
+(`BOT_CLICK_VELOCITY_PER_MIN`, `BOT_CLICK_SCORE_THRESHOLD`).
+
 ### Landing page (serve it on your own server)
 
 The public landing page is a standalone folder — `landing/` — with no build step and no dependency on the tracker app. Promote it wherever you host static sites (GitHub Pages, your own server, etc.):
@@ -179,7 +192,13 @@ cd landing && python3 -m http.server 8000
 # or point any static host at the landing/ directory
 ```
 
-The landing page links to `/login` on your tracker instance — set your tracker's public URL as the `BASE_URL` env var so links resolve correctly.
+The landing page is `landing/` — a static folder you serve on your own server (GitHub Pages, etc.). It links to your tracker's login page via the `data-login-url` attribute on the "Log in" button in `landing/index.html`:
+
+```html
+<a id="loginBtn" data-login-url="https://tracker.example.com/login" class="btn btn-primary">Log in</a>
+```
+
+Set `data-login-url` to your tracker's public `/login` URL. It defaults to `/login` for same-origin dev. The tracker's public URL should also be set as the `BASE_URL` env var so campaign/postback links resolve correctly.
 ```
 
 Deploy notes (AWS Elastic Beanstalk, Docker, etc.) are unchanged; see the deploy section below. The installer targets the `main` branch — set `ADTRAKR_REPO` or `ADTRAKR_DIR` to override the repo or target directory.

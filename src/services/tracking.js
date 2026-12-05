@@ -150,6 +150,8 @@ export async function handleClick(req, res) {
     ua: str(req.get('user-agent'), 512),
     referer: str(req.get('referer'), 1024),
     country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
+    bot: req.isBot || false,
+    botScore: req.botScore || 0,
     converted: false,
     convertedAt: null,
     revenue: 0,

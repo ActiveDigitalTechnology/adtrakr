@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import compression from 'compression';
 import session from 'express-session';
 import { config } from './config.js';
 import { helpers } from './lib/view.js';
@@ -9,6 +10,7 @@ import { csrfProtect } from './lib/csrf.js';
 import { attachUser, requireAuth, requireAdmin, requireWriteRole } from './middleware/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
 import { DbSessionStore } from './services/sessionStore.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
@@ -24,6 +26,8 @@ import { sitesRouter } from './routes/sites.js';
 import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
+import { settingsRouter } from './routes/settings.js';
+import { getAll as getAllSettings } from './services/settings.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -39,21 +43,38 @@ export const NAV = [
   ['/triggers', 'Triggers'],
   ['/exports', 'Exports'],
   ['/integration', 'Integration'],
+  ['/settings', 'Settings', 'admin'],
   ['/qa', 'QA', 'admin'],
   ['/users', 'Users', 'admin'],
 ];
 
-export function createApp() {
+export async function createApp() {
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxy > 0) app.set('trust proxy', config.trustProxy);
+
+  // Request ID + slow-request logging on every request.
+  app.use(requestIdMiddleware);
+
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   app.set('query parser', 'simple');
-  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'Adtrakr' });
+
+  // Resolve brand settings: database > environment variable > default.
+  const settings = await getAllSettings();
+  Object.assign(app.locals, helpers, {
+    nav: NAV,
+    baseUrl: config.baseUrl,
+    appName: settings.brandName,
+    brandLogo: settings.brandLogoUrl,
+    brandColor: settings.brandPrimaryColor,
+  });
 
   // Baseline security headers on every response (incl. public tracking + error pages).
   app.use(securityHeaders);
+
+  // Compress all responses (HTML, JSON, CSS, JS) to reduce bandwidth.
+  app.use(compression({ threshold: 1024 }));
 
   app.use(express.static(path.join(root, 'public'), { maxAge: config.isProd ? '1h' : 0 }));
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));
@@ -99,6 +120,7 @@ export function createApp() {
   app.use('/integration', integrationRouter);
   app.use('/qa', requireAdmin, qaRouter);
   app.use('/users', requireAdmin, usersRouter);
+  app.use('/settings', requireAdmin, settingsRouter);
 
   app.use(notFound);
   app.use(errorHandler);

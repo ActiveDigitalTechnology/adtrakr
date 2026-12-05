@@ -9,6 +9,10 @@ export const STATUSES = ['active', 'archived'];
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
 const lookups = new TtlCache(30000);
+const siteListCache = new TtlCache(30000);
+export function invalidateSiteList() {
+  siteListCache.clear();
+}
 
 /** "https://www.Example.com:443/path" -> "example.com"; returns '' when it is not a hostname. */
 export function normalizeDomain(input) {
@@ -20,9 +24,12 @@ export function normalizeDomain(input) {
 }
 
 export async function list({ includeArchived = true } = {}) {
+  const key = includeArchived ? 'all' : 'active';
+  const hit = siteListCache.get(key);
+  if (hit !== undefined) return hit;
   let rows = toList(await col().get());
   if (!includeArchived) rows = rows.filter((r) => r.status !== 'archived');
-  return rows.sort((a, b) => a.id.localeCompare(b.id));
+  return siteListCache.set(key, rows.sort((a, b) => a.id.localeCompare(b.id)));
 }
 
 export async function getById(id) {
@@ -76,6 +83,7 @@ export async function addMany({ domains, sourceId, notes = '' }) {
   }
   await batch.commit();
   lookups.clear();
+  invalidateSiteList();
   return { added, skipped, invalid };
 }
 
@@ -87,12 +95,14 @@ export async function update(id, body) {
   if (!STATUSES.includes(data.status)) throw new HttpError(400, 'Invalid status');
   await col().doc(id).update({ ...data, updatedAt: Date.now() });
   lookups.clear();
+  invalidateSiteList();
   return getById(id);
 }
 
 export async function remove(id) {
   await col().doc(id).delete();
   lookups.clear();
+  invalidateSiteList();
 }
 
 /**
