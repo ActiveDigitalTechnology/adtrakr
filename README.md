@@ -179,7 +179,13 @@ cd landing && python3 -m http.server 8000
 # or point any static host at the landing/ directory
 ```
 
-The landing page links to `/login` on your tracker instance — set your tracker's public URL as the `BASE_URL` env var so links resolve correctly.
+The landing page is `landing/` — a static folder you serve on your own server (GitHub Pages, etc.). It links to your tracker's login page via the `data-login-url` attribute on the "Log in" button in `landing/index.html`:
+
+```html
+<a id="loginBtn" data-login-url="https://tracker.example.com/login" class="btn btn-primary">Log in</a>
+```
+
+Set `data-login-url` to your tracker's public `/login` URL. It defaults to `/login` for same-origin dev. The tracker's public URL should also be set as the `BASE_URL` env var so campaign/postback links resolve correctly.
 ```
 
 Deploy notes (AWS Elastic Beanstalk, Docker, etc.) are unchanged; see the deploy section below. The installer targets the `main` branch — set `ADTRAKR_REPO` or `ADTRAKR_DIR` to override the repo or target directory.

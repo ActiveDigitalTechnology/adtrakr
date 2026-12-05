@@ -19,7 +19,9 @@
       <h1>Track campaigns, not infrastructure.</h1>
       <p>Campaigns, offers, traffic sources, website tracking, conversion postbacks, triggers and reports — no build step, four runtime dependencies.</p>
       <div class="actions">
-        <a href="/login" class="btn btn-primary">Log in</a>
+        <!-- Set data-login-url to your tracker's public login URL (e.g. https://tracker.example.com/login)
+             when hosting this page on a different origin. Defaults to /login for same-origin. -->
+        <a id="loginBtn" data-login-url="/login" class="btn btn-primary">Log in</a>
         <a href="#features" class="btn">See features</a>
       </div>
     </div>
@@ -73,5 +75,13 @@
     <p class="muted small">The tracker app lives at <a href="https://github.com/ActiveDigitalTechnology/adtrakr">github.com/ActiveDigitalTechnology/adtrakr</a>.</p>
   </div>
 </footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('loginBtn');
+    var url = btn && btn.getAttribute('data-login-url');
+    if (url) btn.setAttribute('href', url);
+  })();
+</script>
 </body>
 </html>
