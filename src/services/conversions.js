@@ -9,7 +9,7 @@ import { pageNewestFirst } from './clicks.js';
 import { tValues } from '../lib/tparams.js';
 
 export const REJECTED_STATUSES = new Set(['rejected', 'refund', 'chargeback', 'cancelled', 'canceled']);
-/** Conversion type sent by the website (adlex-brand-click.js) when a visitor clicks an offer. */
+/** Conversion type sent by the website (adtrakr-brand-click.js) when a visitor clicks an offer. */
 export const BRANDCLICK_STATUS = 'brandclick';
 
 export function conversionId(clickId, txid) {

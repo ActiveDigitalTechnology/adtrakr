@@ -15,9 +15,9 @@ export const SNIPPETS = [
   ['brand', 'Script 3 — brand clicks', 'brand-click.html'],
 ];
 
-/** The copy-paste scripts, with this AdLex's public address filled in. */
+/** The copy-paste scripts, with this Adtrakr's public address filled in. */
 export function snippet(file, baseUrl = config.baseUrl) {
-  return fs.readFileSync(path.join(dir, file), 'utf8').replace(/__ADLEX_URL__/g, baseUrl);
+  return fs.readFileSync(path.join(dir, file), 'utf8').replace(/__ADTRAKR_URL__/g, baseUrl);
 }
 
 integrationRouter.get('/', async (req, res) => {
