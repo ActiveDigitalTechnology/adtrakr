@@ -390,7 +390,16 @@ h2{font-size:16px;margin:0 0 10px;font-weight:700;color:var(--text-muted);text-t
   justify-content:flex-end;
   margin-top:16px
 }
+/* --- Login screen interactive background --- */
+#login-bg{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:0;
+  display:block
+}
 .login-card{
+  position:relative;
+  z-index:1;
   max-width:400px;
   margin:40px auto;
   background:var(--card);
@@ -398,8 +407,9 @@ h2{font-size:16px;margin:0 0 10px;font-weight:700;color:var(--text-muted);text-t
   border-radius:var(--radius-lg);
   padding:32px;
   box-shadow:var(--shadow);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px)
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,0.08)
 }
 .login-card h1{
   margin-bottom:8px;
@@ -408,9 +418,16 @@ h2{font-size:16px;margin:0 0 10px;font-weight:700;color:var(--text-muted);text-t
   background:linear-gradient(135deg,#fff,var(--text-muted));
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
-  background-clip:text
+  background-clip:text;
+  letter-spacing:-0.5px
 }
-.login-card .muted{text-align:center;margin-bottom:24px}
+.login-card .muted{text-align:center;margin-bottom:24px;color:var(--text-dim)}
+.login-card .form{margin:0}
+.login-card .btn-primary{width:100%;justify-content:center}
+
+@media (max-width:480px){
+  .login-card{margin:20px 16px;padding:24px}
+}
 .legend summary{cursor:pointer;color:var(--primary);font-size:13px}
 .macros{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;font-size:13px}
