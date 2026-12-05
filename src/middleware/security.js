@@ -37,7 +37,7 @@ export function securityHeaders(req, res, next) {
 
 /** Rate-limit login POST requests by client IP. */
 export function loginRateLimit(req, res, next) {
-  const key = req.ip || req.socket?.remoteAddress || 'unknown';
+  const key = (config.trustProxy > 0 ? req.ip : req.socket?.remoteAddress) || 'unknown';
   if (!loginLimiter.allow(key)) {
     res.set('Retry-After', '60');
     return res.status(429).type('text').send('Too many login attempts. Try again in a minute.');
