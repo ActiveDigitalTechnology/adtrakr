@@ -134,7 +134,7 @@ cd adtrakr
 npm run dev                   # http://localhost:8080
 ```
 
-Open the landing page, then log in at `/login` with the admin email and password from `.env`. The seed script prints a ready-to-use campaign URL; you can also drive traffic through it from the terminal:
+Open http://localhost:8080 — you'll be redirected to `/login`. Log in with the admin email and password from `.env`. The seed script prints a ready-to-use campaign URL; you can also drive traffic through it from the terminal:
 
 ```bash
 scripts/simulate.sh <campaignKey> 20 2     # 20 clicks, 2 postbacks
@@ -145,7 +145,9 @@ scripts/simulate.sh <campaignKey> 20 2     # 20 clicks, 2 postbacks
 
 ## Installation
 
-One line (curl):
+### App (GitHub)
+
+One line (curl) — clones the tracker app and installs it:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ActiveDigitalTechnology/adtrakr/main/scripts/install.sh | bash
@@ -155,7 +157,7 @@ The installer clones the repo, runs `npm install`, and creates `.env` from `.env
 
 1. Edit `adtrakr/.env` and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the first admin account).
 2. `cd adtrakr && npm run dev` — http://localhost:8080
-3. Open the landing page, then log in at `/login`.
+3. Log in at `/login`.
 
 Manual steps (without the installer):
 
@@ -165,6 +167,19 @@ npm install
 cp .env.example .env          # set ADMIN_EMAIL and ADMIN_PASSWORD
 npm run seed                  # optional demo data (run while the server is stopped)
 npm run dev                   # http://localhost:8080
+```
+
+### Landing page (serve it on your own server)
+
+The public landing page is a standalone folder — `landing/` — with no build step and no dependency on the tracker app. Promote it wherever you host static sites (GitHub Pages, your own server, etc.):
+
+```bash
+# Serve the landing folder on your own server, e.g.
+cd landing && python3 -m http.server 8000
+# or point any static host at the landing/ directory
+```
+
+The landing page links to `/login` on your tracker instance — set your tracker's public URL as the `BASE_URL` env var so links resolve correctly.
 ```
 
 Deploy notes (AWS Elastic Beanstalk, Docker, etc.) are unchanged; see the deploy section below. The installer targets the `main` branch — set `ADTRAKR_REPO` or `ADTRAKR_DIR` to override the repo or target directory.

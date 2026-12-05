@@ -83,15 +83,9 @@ export function createApp() {
 
   app.use(authRouter);
 
-  // Public landing page: unauthenticated visitors see the landing page,
-  // signed-in users go straight to their reports dashboard.
-  app.get('/', (req, res) => {
-    if (req.user) return res.redirect('/reports');
-    res.render('landing', { title: 'Home' });
-  });
-
   app.use(requireAuth);
   app.use(requireWriteRole);
+  app.get('/', (req, res) => res.redirect('/reports'));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
   app.use('/offers', offersRouter);
