@@ -169,6 +169,19 @@ npm run seed                  # optional demo data (run while the server is stop
 npm run dev                   # http://localhost:8080
 ```
 
+### Docker
+
+```bash
+docker compose up -d
+```
+
+The `docker-compose.yml` mounts `adtrakr-data` so the JSON store persists across
+container restarts. Set the secrets (`SESSION_SECRET`, `ADMIN_PASSWORD`) per
+environment — do not commit them. Set `COOKIE_SECURE=true` once HTTPS is
+terminated at your proxy/load balancer, and `TRUST_PROXY=1` behind an ALB or
+CloudFront. See the file for all env vars including bot-detection tuning
+(`BOT_CLICK_VELOCITY_PER_MIN`, `BOT_CLICK_SCORE_THRESHOLD`).
+
 ### Landing page (serve it on your own server)
 
 The public landing page is a standalone folder — `landing/` — with no build step and no dependency on the tracker app. Promote it wherever you host static sites (GitHub Pages, your own server, etc.):

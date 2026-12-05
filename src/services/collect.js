@@ -16,7 +16,7 @@ import { toObj } from '../db/adapter.js';
 import { getBus } from '../bus/index.js';
 import { getBundleByKey } from './campaigns.js';
 import { findByHost, requestHost, normalizeDomain } from './sites.js';
-import { readMappedParams, computeCost, isBot, str, adClick, qaTag, AD_CLICK_PARAMS } from './tracking.js';
+import { readMappedParams, computeCost, str, adClick, qaTag, AD_CLICK_PARAMS } from './tracking.js';
 export { adClick, AD_CLICK_PARAMS };
 import { fireForEvent } from './postbacks.js';
 import { recordConversion, BRANDCLICK_STATUS } from './conversions.js';
@@ -135,7 +135,8 @@ export async function handleSession(req, res) {
     ua,
     referer: str(req.get('referer'), 1024),
     country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
-    bot: isBot(ua),
+    bot: req.isBot || false,
+    botScore: req.botScore || 0,
     converted: false,
     convertedAt: null,
     revenue: 0,

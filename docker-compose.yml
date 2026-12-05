@@ -1,0 +1,32 @@
+# Adtrakr — Docker Compose (single-container, no Kafka).
+#
+#   docker compose up -d
+#
+# The JSON store lives in the adtrakr-data volume so it survives container
+# recreation. Set secrets (SESSION_SECRET, ADMIN_PASSWORD) per environment —
+# do not commit them.
+
+services:
+  adtrakr:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - adtrakr-data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - BASE_URL=https://tracker.example.com        # your tracker's public URL
+      - ADMIN_EMAIL=you@example.com                 # first admin account
+      - ADMIN_PASSWORD=change-me                    # change immediately
+      - SESSION_SECRET=replace-with-32-plus-random-chars
+      - COOKIE_SECURE=true                          # true once HTTPS is terminated
+      - TRUST_PROXY=1                               # set to proxy hops behind ALB/CloudFront
+      - DATA_DIR=/app/data
+      # Optional bot-detection tuning:
+      # - BOT_CLICK_VELOCITY_PER_MIN=30
+      # - BOT_CLICK_SCORE_THRESHOLD=70
+
+volumes:
+  adtrakr-data:

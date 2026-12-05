@@ -66,6 +66,10 @@
     <p>Requires Node.js 22+. One-line install:</p>
     <pre><code>curl -fsSL https://raw.githubusercontent.com/ActiveDigitalTechnology/adtrakr/main/scripts/install.sh | bash</code></pre>
     <p class="muted">Or clone the repo and run <code>npm install</code>. Set <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> in <code>.env</code>, then <code>npm run dev</code>.</p>
+
+    <h3>Docker</h3>
+    <pre><code>docker compose up -d</code></pre>
+    <p class="muted">Mounts <code>adtrakr-data</code> so the JSON store persists across restarts. Set <code>COOKIE_SECURE=true</code> once HTTPS is terminated at your proxy. See <code>docker-compose.yml</code> for all env vars.</p>
   </div>
 </section>
 

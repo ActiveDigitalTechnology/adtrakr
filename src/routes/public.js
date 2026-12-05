@@ -5,8 +5,13 @@ import { handleSession, handleLegacyEvent, handleBrandConversion, preflight } fr
 import { BRANDCLICK_STATUS } from '../services/conversions.js';
 import { serveExportByToken } from '../services/exports.js';
 import { serveLegacyUpload, serveLegacyDump } from '../services/legacy.js';
+import { botMiddleware } from '../middleware/bot.js';
 
 export const publicRouter = Router();
+
+// Bot / click-fraud detection on click-generating endpoints. Never blocks —
+// just scores and flags so clicks can be filtered out of reports later.
+publicRouter.use(['/click/:campaignKey', '/se', '/se/', '/pc', '/pc/'], botMiddleware);
 
 publicRouter.get('/health', (req, res) => res.type('text').send('ok'));
 publicRouter.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));

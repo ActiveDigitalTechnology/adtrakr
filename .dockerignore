@@ -1,0 +1,14 @@
+node_modules/
+data/
+.git/
+.gitignore
+docker-compose.yml
+docker-compose.kafka.yml
+Dockerfile
+.dockerignore
+.env
+.env.example
+npm-debug.log
+README.md
+test/
+landing/
