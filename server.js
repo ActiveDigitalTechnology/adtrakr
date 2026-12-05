@@ -13,6 +13,14 @@ const { logger } = await import('./src/lib/logger.js');
 
 const numWorkers = Number(process.env.CLUSTER_WORKERS) || 1;
 
+// Parse install flags: --admin-email and --admin-password
+const cliArgs = {};
+const rawArgs = process.argv.slice(2);
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === '--admin-email' && rawArgs[i + 1]) cliArgs.adminEmail = rawArgs[++i];
+  else if (rawArgs[i] === '--admin-password' && rawArgs[i + 1]) cliArgs.adminPassword = rawArgs[++i];
+}
+
 if (cluster.isPrimary && numWorkers > 1) {
   // Master process: fork workers, replace dead ones.
   logger.info({ msg: 'clustering master', workers: numWorkers });
@@ -50,9 +58,10 @@ if (cluster.isPrimary && numWorkers > 1) {
   const { markInterrupted } = await import('./src/services/qa.js');
 
   const db = getDb();
-  await seedAdmin();
+  const seedResult = await seedAdmin(cliArgs.adminEmail, cliArgs.adminPassword);
+  const setupRequired = seedResult === 'needed';
   await markInterrupted();
-  const app = await createApp();
+  const app = await createApp({ setupRequired });
 
   // BUS_DRIVER=direct: this process buffers and writes events itself.
   // BUS_DRIVER=kafka: the web process only produces; worker.js consumes (unless CONSUME_IN_WEB=1).

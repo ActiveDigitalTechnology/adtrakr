@@ -27,6 +27,7 @@ import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
 import { settingsRouter } from './routes/settings.js';
+import { setupRouter } from './routes/setup.js';
 import { getAll as getAllSettings } from './services/settings.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,7 +49,7 @@ export const NAV = [
   ['/users', 'Users', 'admin'],
 ];
 
-export async function createApp() {
+export async function createApp({ setupRequired = false } = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxy > 0) app.set('trust proxy', config.trustProxy);
@@ -68,6 +69,7 @@ export async function createApp() {
     appName: settings.brandName,
     brandLogo: settings.brandLogoUrl,
     brandColor: settings.brandPrimaryColor,
+    setupRequired,
   });
 
   // Baseline security headers on every response (incl. public tracking + error pages).
@@ -81,6 +83,16 @@ export async function createApp() {
 
   // Public tracking endpoints: no session, no CSRF, must stay fast.
   app.use(publicRouter);
+
+  // One-time setup redirect: when no admin exists, every non-public path goes to /setup.
+  // Checks app.locals.setupRequired dynamically so it locks after setup completes.
+  app.use((req, res, next) => {
+    if (!req.app.locals.setupRequired) return next();
+    const isPublic = req.path.startsWith('/se') || req.path.startsWith('/pc') || req.path.startsWith('/postback') || req.path.startsWith('/click/');
+    const isStatic = req.path.startsWith('/css') || req.path.startsWith('/js') || req.path.startsWith('/favicon');
+    if (req.path === '/setup' || req.path === '/health' || isPublic || isStatic) return next();
+    return res.redirect('/setup');
+  });
 
   const sessionStore = new DbSessionStore({ ttlMs: SESSION_TTL_MS });
   app.use(
@@ -103,6 +115,7 @@ export async function createApp() {
   app.use(csrfProtect);
 
   app.use(authRouter);
+  app.use('/setup', setupRouter);
 
   app.use(requireAuth);
   app.use(requireWriteRole);
