@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import compression from 'compression';
 import session from 'express-session';
 import { config } from './config.js';
 import { helpers } from './lib/view.js';
@@ -9,6 +10,7 @@ import { csrfProtect } from './lib/csrf.js';
 import { attachUser, requireAuth, requireAdmin, requireWriteRole } from './middleware/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
 import { DbSessionStore } from './services/sessionStore.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
@@ -47,6 +49,10 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxy > 0) app.set('trust proxy', config.trustProxy);
+
+  // Request ID + slow-request logging on every request.
+  app.use(requestIdMiddleware);
+
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   app.set('query parser', 'simple');
@@ -54,6 +60,9 @@ export function createApp() {
 
   // Baseline security headers on every response (incl. public tracking + error pages).
   app.use(securityHeaders);
+
+  // Compress all responses (HTML, JSON, CSS, JS) to reduce bandwidth.
+  app.use(compression({ threshold: 1024 }));
 
   app.use(express.static(path.join(root, 'public'), { maxAge: config.isProd ? '1h' : 0 }));
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));

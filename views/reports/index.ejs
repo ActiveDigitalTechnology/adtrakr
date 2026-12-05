@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title }) %>
 <div class="page-head">
-  <h1>Reports</h1>
-  <div class="presets">
+  <h1 id="reports-heading">Reports</h1>
+  <div class="presets" aria-label="Date range presets">
     <% for (const [key, label] of groups) { %>
       <a class="chip <%= group === key ? 'active' : '' %>" href="<%= qs('/reports', { group: key, preset: range.preset === 'custom' ? '' : range.preset, from: range.preset === 'custom' ? range.fromDay : '', to: range.preset === 'custom' ? range.toDay : '' }) %>"><%= label %></a>
     <% } %>
@@ -19,8 +19,21 @@
   <div class="stat"><div class="lbl">ROI</div><div class="val <%= total.roi >= 0 ? 'pos' : 'neg' %>"><%= pct(total.roi) %></div></div>
 </div>
 <div class="table-wrap">
-<table class="table">
-  <thead><tr><th>Name</th><th class="num">Clicks</th><th class="num">Uniques</th><th class="num">Brand clicks</th><th class="num">Conv.</th><th class="num">CR</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Profit</th><th class="num">ROI</th><th class="num">EPC</th><th class="num">CPC</th></tr></thead>
+<table class="table" aria-label="Campaign performance report">
+  <thead><tr>
+    <th scope="col">Name</th>
+    <th scope="col" class="num">Clicks</th>
+    <th scope="col" class="num">Uniques</th>
+    <th scope="col" class="num">Brand clicks</th>
+    <th scope="col" class="num">Conv.</th>
+    <th scope="col" class="num">CR</th>
+    <th scope="col" class="num">Revenue</th>
+    <th scope="col" class="num">Cost</th>
+    <th scope="col" class="num">Profit</th>
+    <th scope="col" class="num">ROI</th>
+    <th scope="col" class="num">EPC</th>
+    <th scope="col" class="num">CPC</th>
+  </tr></thead>
   <tbody>
   <% if (rows.length === 0) { %><tr><td colspan="12" class="muted">No traffic in this range.</td></tr><% } %>
   <% for (const r of rows) { const e = names.get(r.key); %>

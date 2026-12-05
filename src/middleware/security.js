@@ -1,12 +1,13 @@
 import { config } from '../config.js';
-import { RateLimiter } from '../lib/ratelimit.js';
+import { SharedRateLimiter } from '../lib/sharedRateLimit.js';
 import crypto from 'node:crypto';
 
 /**
  * Login attempts per IP per minute. Blunts brute-force / credential-stuffing
  * against /login without touching the fast public tracking endpoints.
+ * Shared across processes/instances via the database.
  */
-export const loginLimiter = new RateLimiter({ limit: 10, windowMs: 60000 });
+export const loginLimiter = new SharedRateLimiter({ limit: 10, windowMs: 60000 });
 
 /** Applies a baseline set of security headers to every response. */
 export function securityHeaders(req, res, next) {
@@ -48,10 +49,10 @@ export function securityHeaders(req, res, next) {
   next();
 }
 
-/** Rate-limit login POST requests by client IP. */
-export function loginRateLimit(req, res, next) {
+/** Rate-limit login POST requests by client IP (shared across processes). */
+export async function loginRateLimit(req, res, next) {
   const key = (config.trustProxy > 0 ? req.ip : req.socket?.remoteAddress) || 'unknown';
-  if (!loginLimiter.allow(key)) {
+  if (!(await loginLimiter.allow(key))) {
     res.set('Retry-After', '60');
     return res.status(429).type('text').send('Too many login attempts. Try again in a minute.');
   }

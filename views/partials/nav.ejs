@@ -1,14 +1,14 @@
-<header class="topbar">
-  <a class="brand" href="/reports"><%= appName %></a>
-  <nav class="tabs">
+<header class="topbar" role="banner">
+  <a class="brand" href="/reports" aria-label="<%= appName %> dashboard"><%= appName %></a>
+  <nav class="tabs" aria-label="Main navigation">
     <% for (const [href, label, role] of nav) { if (role && user.role !== role) continue; %>
-      <a href="<%= href %>" class="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'active' : '' %>"><%= label %></a>
+      <a href="<%= href %>" class="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'active' : '' %>" aria-current="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'page' : 'false' %>"><%= label %></a>
     <% } %>
   </nav>
-  <div class="who">
+  <div class="who" aria-label="User account">
     <div class="user-chip">
       <span title="<%= user.role %>"><%= user.name || user.email %></span>
-      <span class="role-badge"><%= user.role %></span>
+      <span class="role-badge" role="status"><%= user.role %></span>
     </div>
     <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-link">Log out</button></form>
   </div>

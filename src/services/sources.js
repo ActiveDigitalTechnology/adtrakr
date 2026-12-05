@@ -3,6 +3,7 @@ import { toList, toObj } from '../db/adapter.js';
 import { HttpError } from '../lib/http.js';
 import { invalidateBundles } from './campaigns.js';
 import { T_KEYS, T_BASE_KEYS, normalizeSourceParams, activeTKeys } from '../lib/tparams.js';
+import { TtlCache } from '../lib/cache.js';
 
 const col = () => getDb().collection('sources');
 
@@ -77,15 +78,23 @@ export const PRESETS = {
   },
 };
 
+const sourceListCache = new TtlCache(30000);
+export function invalidateSourceList() {
+  sourceListCache.clear();
+}
+
 function normalize(row) {
   if (row) row.params = normalizeSourceParams(row.params);
   return row;
 }
 
 export async function list({ includeArchived = true } = {}) {
+  const key = includeArchived ? 'all' : 'active';
+  const hit = sourceListCache.get(key);
+  if (hit !== undefined) return hit;
   let rows = toList(await col().get()).map(normalize);
   if (!includeArchived) rows = rows.filter((r) => r.status !== 'archived');
-  return rows.sort((a, b) => a.name.localeCompare(b.name));
+  return sourceListCache.set(key, rows.sort((a, b) => a.name.localeCompare(b.name)));
 }
 
 export async function getById(id) {
@@ -140,6 +149,8 @@ export async function create(body) {
   validate(data);
   const now = Date.now();
   const ref = await col().add({ ...data, createdAt: now, updatedAt: now });
+  invalidateSourceList();
+  invalidateBundles();
   return getById(ref.id);
 }
 
@@ -149,6 +160,7 @@ export async function update(id, body) {
   const data = fromBody(body);
   validate(data);
   await col().doc(id).update({ ...data, updatedAt: Date.now() });
+  invalidateSourceList();
   invalidateBundles();
   return getById(id);
 }
@@ -160,5 +172,6 @@ export async function remove(id) {
   const trig = await db.collection('triggers').where('sourceId', '==', id).limit(1).get();
   if (!trig.empty) throw new HttpError(400, 'Cannot delete: a trigger uses this traffic source');
   await col().doc(id).delete();
+  invalidateSourceList();
   invalidateBundles();
 }

@@ -2,14 +2,16 @@
 
 <canvas id="login-bg"></canvas>
 
-<div class="login-card">
-  <h1><%= appName %></h1>
+<div class="login-card" aria-labelledby="login-heading">
+  <h1 id="login-heading"><%= appName %></h1>
   <p class="muted" style="text-align:center;margin-bottom:24px">Sign in to your tracker</p>
-  <form method="post" action="/login" class="form">
+  <form method="post" action="/login" class="form" aria-label="Sign in form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label>Email <input type="email" name="email" value="<%= email %>" required autofocus></label>
-    <label>Password <input type="password" name="password" required></label>
-    <button class="btn btn-primary">Log in</button>
+    <label for="login-email">Email</label>
+    <input id="login-email" type="email" name="email" value="<%= email %>" required autofocus aria-required="true">
+    <label for="login-password">Password</label>
+    <input id="login-password" type="password" name="password" required aria-required="true">
+    <button class="btn btn-primary" type="submit">Log in</button>
   </form>
 </div>
 

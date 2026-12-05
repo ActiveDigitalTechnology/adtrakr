@@ -20,10 +20,11 @@ import { readMappedParams, computeCost, str, adClick, qaTag, AD_CLICK_PARAMS } f
 export { adClick, AD_CLICK_PARAMS };
 import { fireForEvent } from './postbacks.js';
 import { recordConversion, BRANDCLICK_STATUS } from './conversions.js';
+import { SharedRateLimiter } from '../lib/sharedRateLimit.js';
 
 const EVENT_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-const limiter = new RateLimiter({ limit: config.collectRatePerMin, windowMs: 60000 });
+const limiter = new SharedRateLimiter({ limit: config.collectRatePerMin, windowMs: 60000 });
 const sourceCache = new TtlCache(30000);
 
 async function getSource(id) {

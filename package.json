@@ -12,11 +12,14 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
+    "build": "node scripts/minify.js",
+    "postinstall": "npm run build",
     "seed": "node scripts/seed-demo.js",
     "worker": "node worker.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "compression": "^1.8.2",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-session": "^1.18.1"
@@ -24,5 +27,9 @@
   "optionalDependencies": {
     "@confluentinc/kafka-javascript": "^1.10.1",
     "playwright-core": "^1.63.0"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "terser": "^5.51.4"
   }
 }

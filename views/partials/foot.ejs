@@ -12,5 +12,52 @@
 </footer>
 <script src="/js/app.js"></script>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+<script>
+  /* --- Optimistic UI for form submissions --- */
+  (function () {
+    var TOAST_ID = 'adtrakr-toast';
+    function toast(message, type) {
+      var el = document.createElement('div');
+      el.id = TOAST_ID;
+      el.role = 'alert';
+      el.ariaLive = 'polite';
+      el.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1000;padding:12px 20px;border-radius:8px;color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.4);backdrop-filter:blur(8px);';
+      el.style.background = type === 'success' ? 'var(--success)' : 'var(--danger)';
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(function () { el.remove(); }, 300); }, 2500);
+    }
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || !form.classList || form.classList.contains('js-confirm')) return;
+      if (form.dataset.optimistic === 'disabled') return;
+
+      var btn = form.querySelector('button[type="submit"]');
+      if (!btn) return;
+      var originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      var formData = new FormData(form);
+      fetch(form.action, {
+        method: form.method,
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      })
+        .then(function (res) {
+          if (!res.ok) return res.text().then(function (text) { throw new Error(text || res.status); });
+          toast('Saved successfully.', 'success');
+          if (res.redirected) window.location = res.url;
+        })
+        .catch(function (err) {
+          toast('Save failed: ' + err.message, 'error');
+          btn.disabled = false;
+          btn.textContent = originalText;
+        });
+    });
+  })();
+</script>
 </body>
 </html>
