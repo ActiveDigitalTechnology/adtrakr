@@ -6,7 +6,10 @@
     <% } %>
   </nav>
   <div class="who">
-    <span title="<%= user.role %>"><%= user.name || user.email %> <small class="badge"><%= user.role %></small></span>
-    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-link">Log out</button></form>
+    <div class="user-chip">
+      <span title="<%= user.role %>"><%= user.name || user.email %></span>
+      <span class="role-badge"><%= user.role %></span>
+    </div>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-link">Log out</button></form>
   </div>
 </header>
