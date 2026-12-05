@@ -10,7 +10,7 @@
   <% } %>
   <h1 id="login-heading"><%= appName %></h1>
   <p class="muted" style="text-align:center;margin-bottom:24px">Sign in to your tracker</p>
-  <form method="post" action="/login" class="form" aria-label="Sign in form">
+  <form method="post" action="/login" class="form" aria-label="Sign in form" data-optimistic="disabled">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <label for="login-email">Email</label>
     <input id="login-email" type="email" name="email" value="<%= email %>" required autofocus aria-required="true">
