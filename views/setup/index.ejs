@@ -1,0 +1,28 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head">
+  <h1>Setup</h1>
+</div>
+<div class="card">
+  <h2>Create admin account</h2>
+  <p class="muted">No users exist yet. Create the first administrator account to unlock the tracker.</p>
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="flash flash-<%= flash.type %>" role="alert" aria-live="polite"><%= flash.message %></div>
+  <% } %>
+  <form method="post" action="/setup" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email
+      <input type="email" name="email" value="<%= email || '' %>" required autofocus aria-required="true">
+      <span class="hint">This will be the admin login email.</span>
+    </label>
+    <label>Password
+      <input type="password" name="password" required aria-required="true">
+      <span class="hint">At least 8 characters.</span>
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirmPassword" required aria-required="true">
+    </label>
+    <button class="btn btn-primary" type="submit">Create account</button>
+  </form>
+  <p class="muted" style="margin-top:16px">Alternatively, start with <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> set in <code>.env</code> or via <code>--admin-email</code> / <code>--admin-password</code> flags.</p>
+</div>
+<%- include('../partials/foot') %>

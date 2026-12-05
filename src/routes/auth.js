@@ -7,6 +7,7 @@ export const authRouter = Router();
 
 authRouter.get('/login', (req, res) => {
   if (req.user) return res.redirect('/');
+  if (res.locals.setupRequired) return res.redirect('/setup');
   res.render('auth/login', { title: 'Log in', error: null, email: '' });
 });
 
